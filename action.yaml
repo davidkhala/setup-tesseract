@@ -1,30 +1,32 @@
-name: "davidkhala/new-action"
-description: 'new action description'
+name: "davidkhala/setup-tesseract"
+description: "Install Tesseract OCR"
+
 
 branding:
   icon: 'package' # find one in https://haya14busa.github.io/github-action-brandings/
-  color: 'purple' # one of ["white", "yellow", "blue", "green", "orange", "red", "purple", "gray-dark"]
-inputs:
-  tests:
-    description: 'Test Sources Root: working-directory of your tests'
-    required: false
-    default: tests
-  working-directory:
-    description: 'action run path'
-    required: true
+  color: 'blue' 
+
 runs:
   using: "composite"
   steps:
-  - if: ${{ inputs.tests != '' }}
-    run: echo tests
-    working-directory: ${{inputs.working-directory}}
-    shell: bash
-  - if: runner.os == 'Linux'
-    run: sudo apt update
-    shell: bash
-  - if: runner.os == 'macOS'
-    run: brew update
-    shell: bash
-  - if: runner.os == 'Windows'
-    run: choco upgrade chocolatey
-    shell: powershell
+    - name: Install Tesseract on Ubuntu
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y tesseract-ocr libtesseract-dev
+
+    - name: Install Tesseract on macOS
+      if: runner.os == 'macOS'
+      shell: bash
+      run: |
+        brew update
+        brew install tesseract
+
+    - name: Install Tesseract on Windows
+      if: runner.os == 'Windows'
+      shell: powershell
+      run: |
+        choco install tesseract --yes
+        echo "C:\Program Files\Tesseract-OCR" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+    
